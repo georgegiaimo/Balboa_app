@@ -72,8 +72,7 @@ export class EditUserComponent implements OnInit {
   loadUser(){
     this.apisService.GetUserDetails(this.user_id).subscribe((response:any) => {
       this.user = response.data.user;
-      console.log('this.user', this.user);
-      console.log('assignments', response.data.assignments);
+      
 
       var active_assignment = response.data.assignments.find((x:any) => { return x.assignment_status == 'active' });
 
@@ -124,6 +123,8 @@ export class EditUserComponent implements OnInit {
   }
 
   onSubmit() {
+    
+
     if (this.userForm.valid) {
       console.log('Form Data:', this.userForm.value);
 
@@ -163,6 +164,7 @@ export class EditUserComponent implements OnInit {
         }
       }
       else {
+        
         //update existing user
         var user_data = JSON.parse(JSON.stringify(this.userForm.value));
         
@@ -171,7 +173,6 @@ export class EditUserComponent implements OnInit {
         user_data.user_id = this.user.user_id;
 
         this.googleService.UpdateUserInGoogle(user_data).subscribe((response:any) => {
-        console.log('response', response);
 
         this.show_adding_user = false;
 
@@ -194,6 +195,7 @@ export class EditUserComponent implements OnInit {
       }
       
     } else {
+      console.log('form invalid');
       this.userForm.markAllAsTouched();
     }
   }

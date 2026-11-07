@@ -74,8 +74,10 @@ export class AdminIdentityClientsComponent implements OnInit {
   }
 
   loadUsers(){
-    this.apisService.GetUsers().subscribe((response:any) => {
+    this.apisService.GetIdentityClientsUsers().subscribe((response:any) => {
       this.users = response.data.filter((x:any) => { return x.is_identity_client});
+
+      console.log('this.users', this.users);
 
       this.users.forEach((x:any) => {
 

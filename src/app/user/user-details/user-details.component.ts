@@ -31,6 +31,8 @@ export class UserDetailsComponent implements OnInit {
   page_memory:any;
   back_page!:string;
 
+  extended_data:any;
+
   constructor(
     public apisService: ApisService,
     public googleService: GoogleService,
@@ -86,6 +88,13 @@ export class UserDetailsComponent implements OnInit {
       //find active assignment
       var record = this.assignments.find((x:any) => { return x.assignment_status == 'active'});
       this.user.status = record ? 'active':'inactive';
+
+
+      //if user is identity client, load extended data
+      this.apisService.GetUserExtendedData(this.user_id).subscribe((response2:any) => {
+        this.extended_data = response2.data ? response2.data:{};
+        console.log('this.extended_data', response2);
+      });
 
       this.logsService.WriteToLogs({
           admin_id: this.userx.admin_id,
@@ -157,6 +166,10 @@ export class UserDetailsComponent implements OnInit {
 
   editAssignment(production_assignment_id:number){
     this.router.navigate(['u/edit-user-assignment/' + this.user_id + '-' + production_assignment_id])
+  }
+
+  gotoEditUserExtendedData(){
+    this.router.navigate(['u/edit-extended-data/' + this.user_id]);
   }
 
 }

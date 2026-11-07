@@ -88,7 +88,7 @@ export class ProductionAdminProductionDetailsComponent implements OnInit {
       this.processActivityData();
       console.log('users', this.users);
       //console.log('coordinators', this.coordinators);
-      //console.log('activity', this.activity);
+      console.log('activity', this.activity);
 
       
     });

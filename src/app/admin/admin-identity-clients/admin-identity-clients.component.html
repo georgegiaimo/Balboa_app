@@ -72,7 +72,7 @@
                                 </th>
                                 <th scope="col"
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Identity User
+                                    Manager
                                 </th>
                                 <th scope="col"
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -122,10 +122,13 @@
                                     <div class="text-sm font-medium text-gray-900 truncate max-w-[140px]">{{ x.assignment ? x.assignment.name:'' }}</div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-gray-900">{{ x.manager ? x.manager: 'unassigned' }}</div>
+                                    <!--
                                     <span [class]="getIdentityUserClass(x.is_identity_client)"
                                         class="px-2.5 py-0.5 rounded-full text-xs font-medium border">
                                         {{ x.is_identity_client ? 'true':'false' }}
                                     </span>
+                                    -->
                                 </td>
                                 <!--
                                 <td class="px-6 py-4 whitespace-nowrap">

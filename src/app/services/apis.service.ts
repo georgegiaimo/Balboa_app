@@ -56,8 +56,24 @@ export class ApisService {
     ) 
   }
 
+  GetIdentityClientsUsers(): Observable<any> {
+    return this.http.get<any>(this.baseurl + '/getIdentityClientsUsers', this.httpOptions)
+    .pipe(
+      retry(0),
+      catchError(this.errorHandl),
+    ) 
+  }
+
   GetUserDetails(user_id:number): Observable<any> {
     return this.http.get<any>(this.baseurl + '/getUserDetails?id=' + user_id, this.httpOptions)
+    .pipe(
+      retry(0),
+      catchError(this.errorHandl),
+    ) 
+  }
+
+  GetUserExtendedData(user_id:number): Observable<any> {
+    return this.http.get<any>(this.baseurl + '/getUserDetailsExtendedData?id=' + user_id, this.httpOptions)
     .pipe(
       retry(0),
       catchError(this.errorHandl),
@@ -274,6 +290,22 @@ export class ApisService {
 
   UpdateUser(object:any): Observable<any> {
     return this.http.post<any>(this.baseurl + '/updateUser', object, this.httpOptions)
+    .pipe(
+      retry(0),
+      catchError(this.errorHandl),
+    ) 
+  }
+
+  UpdateUserExtendedData(object:any): Observable<any> {
+    return this.http.post<any>(this.baseurl + '/updateUserExtendedData', object, this.httpOptions)
+    .pipe(
+      retry(0),
+      catchError(this.errorHandl),
+    ) 
+  }
+
+  AddUserExtendedData(object:any): Observable<any> {
+    return this.http.post<any>(this.baseurl + '/addUserExtendedData', object, this.httpOptions)
     .pipe(
       retry(0),
       catchError(this.errorHandl),

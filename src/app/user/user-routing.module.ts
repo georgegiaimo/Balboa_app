@@ -24,6 +24,7 @@ import { ActivityComponent } from './activity/activity.component';
 import { GoogleUsersComponent } from './google-users/google-users.component';
 import { MailingComponent } from './mailing/mailing.component';
 import { DashboardFeaturesComponent } from './dashboard-features/dashboard-features.component';
+import { EditIdentityClientExtendedDataComponent } from './edit-identity-client-extended-data/edit-identity-client-extended-data.component';
 
 
 const routes: Routes = [
@@ -50,6 +51,7 @@ const routes: Routes = [
     {path: 'google-users', component: GoogleUsersComponent, canActivate: [authGuard]},
     {path: 'mailing', component: MailingComponent, canActivate: [authGuard]},
     {path: 'dashboard-features', component: DashboardFeaturesComponent, canActivate: [authGuard]},
+    {path: 'edit-extended-data/:user_id', component: EditIdentityClientExtendedDataComponent, canActivate: [authGuard]}
     
 ];
 
@@ -82,5 +84,6 @@ export const routingComponents = [
     GoogleUsersComponent,
     EditUserAssignmentComponent,
     MailingComponent,
-    DashboardFeaturesComponent
+    DashboardFeaturesComponent,
+    EditIdentityClientExtendedDataComponent
 ]
