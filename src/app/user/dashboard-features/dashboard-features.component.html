@@ -7,6 +7,29 @@
       
     <header class="bg-white shadow-sm p-4 flex justify-between items-center">
       <h1 class="text-xl font-semibold text-gray-800">Features Operations Overview</h1>
+
+      <div class="inline-flex rounded-lg p-1 gap-1 flex-1 flex justify-center">
+
+  <button
+    (click)="goToTVDashboard()"
+    [ngClass]="selected_view === 'TV'
+      ? 'bg-green-100 text-green-800 border-green-200 shadow-sm'
+      : 'text-gray-500 hover:text-gray-700'"
+    class="px-4 py-1.5 text-sm font-medium rounded-md
+           cursor-pointer transition-colors">
+    All
+  </button>
+
+  <button
+    [ngClass]="selected_view === 'Features'
+      ? 'bg-blue-100 text-blue-800 border-blue-200 shadow-sm'
+      : 'text-gray-500 hover:text-gray-700'"
+    class="px-4 py-1.5 text-sm font-medium rounded-md
+           cursor-pointer transition-colors">
+    Features
+  </button>
+</div>
+
       <div class="flex items-center space-x-4">
         <span class="text-sm text-gray-500">Last updated: {{last_updated}}</span>
         <!--<div class="w-10 h-10 rounded-full bg-gray-300"></div> -->

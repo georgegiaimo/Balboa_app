@@ -89,6 +89,8 @@ export class ProductionDetailsComponent implements OnInit, OnDestroy {
       this.users = data.data.users;
       this.users_o = JSON.parse(JSON.stringify(this.users));
 
+      console.log('this.users', this.users);
+
       this.active_users = this.users.filter((x:any) => { return x.assignment_status == 'active'; }).length;
       this.coordinators = data.data.coordinators;
       this.activity = data.data.activity;

@@ -118,7 +118,7 @@ export class ProductionsComponent implements OnInit {
   }
 
   gotoProductionDetails(item:any){
-    this.navigationService.savePage( this.router.url, this.search_query, 'u/production-details/' + item.production_id);
+    this.navigationService.savePage( this.router.url, this.search_query, 'u/production-details/' + item.production_id, undefined);
     this.router.navigate(['u/production-details/' + item.production_id]);
   }
 

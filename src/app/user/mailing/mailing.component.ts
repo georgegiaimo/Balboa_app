@@ -69,7 +69,7 @@ export class MailingComponent implements OnInit {
       return;
     }
     else {
-      this.navigationService.savePage( this.router.url, this.search_query, '/u/user-details/' + item.user_id);
+      this.navigationService.savePage( this.router.url, this.search_query, '/u/user-details/' + item.user_id, undefined);
       this.router.navigate(['u/user-details/' + item.user_id]);
     }
   }

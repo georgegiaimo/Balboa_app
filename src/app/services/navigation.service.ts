@@ -9,7 +9,7 @@ export class NavigationService {
 
   constructor() { }
 
-  savePage(page:string, search:string, destination:string){
+  savePage(page:string, search:string, destination:string, filter:string|undefined){
     var record = this.pages.find((x:any) => { return x.page == page; });
 
     if (record){
@@ -19,6 +19,7 @@ export class NavigationService {
       this.pages.push({
         page: page,
         search: search,
+        filter: filter,
         destination: destination
       });
     }

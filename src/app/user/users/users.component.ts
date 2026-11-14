@@ -37,6 +37,11 @@ export class UsersComponent implements OnInit {
   user:any;
 
   page_memory:any;
+  selected_filter:string = 'active';
+
+  number_active_users!:number;
+  number_inactive_users!:number;
+  number_all_users!:number;
 
   constructor(
     public apisService:ApisService,
@@ -97,8 +102,16 @@ export class UsersComponent implements OnInit {
       //console.log('this.users', response.data);
       this.users_o = JSON.parse(JSON.stringify(this.users));
 
+      this.number_active_users = this.users.filter((x:any) => { return x.status == 'active' }).length;
+      this.number_inactive_users = this.users.filter((x:any) => { return x.status == 'inactive' }).length;
+      this.number_all_users = this.users.length;
+
       if (this.page_memory){
         this.search_query = this.page_memory.search;
+        if(this.page_memory.filter) this.selected_filter = this.page_memory.filter;
+        this.onSearch();
+      }
+      else {
         this.onSearch();
       }
 
@@ -107,16 +120,23 @@ export class UsersComponent implements OnInit {
 
   onSearch(){
     //search by name or email
-    if (this.search_query.length > 0){
+    if (this.search_query && this.search_query.length > 0){
       this.users = this.users_o.filter((x:any) => {
         return (x.name.toLowerCase().indexOf(this.search_query.toLowerCase()) > -1) || (x.personal_email.toLowerCase().indexOf(this.search_query.toLowerCase()) > -1);
       });
+      this.applyStatusFilter();
     }
     else {
       this.users = this.users_o;
+      this.applyStatusFilter();
     }
 
-    //console.log('users', this.users);
+    console.log('users', this.users);
+  }
+
+  applyStatusFilter(){
+    if (this.selected_filter == 'active') this.users = this.users.filter((x:any) => { return x.status == 'active'});
+    else if (this.selected_filter == 'inactive') this.users = this.users.filter((x:any) => { return x.status == 'inactive'});
   }
 
   clearSearch(){
@@ -125,7 +145,7 @@ export class UsersComponent implements OnInit {
   }
 
   gotoUserDetails(user:any){
-    this.navigationService.savePage( this.router.url, this.search_query, '/u/user-details/'+ user.user_id);
+    this.navigationService.savePage( this.router.url, this.search_query, '/u/user-details/'+ user.user_id, undefined);
     this.router.navigate(['u/user-details/'+ user.user_id]);
   }
 
@@ -220,6 +240,12 @@ export class UsersComponent implements OnInit {
   handleNext(){
     this.show_upload_type = false;
     this.show_file_upload = true;
+  }
+
+  gotoProduction(item:any){
+    if (!item.assignment) return;
+    this.navigationService.savePage( this.router.url, this.search_query, '/u/production-details/'+ item.assignment.production_id, undefined);
+    this.router.navigate(['u/production-details/'+ item.assignment.production_id]);
   }
 
 }

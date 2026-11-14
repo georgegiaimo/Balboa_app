@@ -33,6 +33,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   get_user_subscription!:Subscription;
   user:any;
 
+  selected_view:string = 'TV';
+
   constructor(
     public reportsService: ReportsService,
     public commonService: CommonService,
@@ -120,6 +122,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
       this.show_syncing_data = false;
       this.loadData();
     })
+  }
+
+  goToFeaturesDashboard(){
+    this.router.navigate(['u/dashboard-features']);
   }
 
 }

@@ -41,6 +41,7 @@ export class EditIdentityClientExtendedDataComponent implements OnInit {
 
     this.userForm = this.fb.group({
       manager: ['unassigned', Validators.required],
+      ticket_number: [''],
       has_microsoft_office: [false],
       has_adobe: [false],
       has_zoom_pro: [false],
@@ -79,6 +80,7 @@ export class EditIdentityClientExtendedDataComponent implements OnInit {
 
         this.userForm.patchValue({
           manager: this.extended_data.manager,
+          ticket_number: this.extended_data.ticket_number,
           has_microsoft_office: this.extended_data.has_microsoft_office,
           has_adobe: this.extended_data.has_adobe,
           has_zoom_pro: this.extended_data.has_zoom_pro,
@@ -116,6 +118,7 @@ export class EditIdentityClientExtendedDataComponent implements OnInit {
           adobe_charge_number: this.userForm.value.adobe_charge_number,
           airtable_charge_number: this.userForm.value.airtable_charge_number,
           notes: this.userForm.value.notes,
+          ticket_number: this.userForm.value.ticket_number
         }
 
 

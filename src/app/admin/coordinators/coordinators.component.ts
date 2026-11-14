@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { ApisService } from '../../services/apis.service';
 import { Router } from '@angular/router';
+import { NavigationService } from '../../services/navigation.service';
 
 @Component({
   selector: 'app-coordinators',
@@ -15,20 +16,49 @@ export class CoordinatorsComponent {
 
   search_query!:string;
 
+  sort_name_order:string = 'asc';
+  sort_production_order:string = 'asc';
+
+  selected_filter:string = 'active';
+
+  number_active_users!:number;
+  number_all_users!:number;
+
+  page_memory:any;
+
   constructor(
     public apisService:ApisService,
+    public navigationService: NavigationService,
     private router:Router
   ){}
 
   ngOnInit(): void {
+     this.page_memory = this.navigationService.getPageMemory(this.router.url);
     this.loadCoordinators();
   }
 
   loadCoordinators(){
     this.apisService.GetCoordinators().subscribe((response:any) => {
       this.coordinators = response.data;
+
+      this.coordinators.forEach((x:any) => {
+        if (!x.production) x.production = '';
+      })
+
       this.coordinators_o = JSON.parse(JSON.stringify(this.coordinators));
       //console.log('coordinators', this.coordinators);
+
+      this.number_active_users = this.coordinators.filter((x:any) => { return x.status == 'active'}).length;
+      this.number_all_users = this.coordinators.length;
+
+      if (this.page_memory){
+        this.search_query = this.page_memory.search;
+        if(this.page_memory.filter) this.selected_filter = this.page_memory.filter;
+        this.onSearch();
+      }
+      else {
+        this.onSearch();
+      }
     })
   }
 
@@ -57,15 +87,40 @@ export class CoordinatorsComponent {
   }
 
   onSearch(){
-    if (this.search_query.length > 0){
+    if (this.search_query && this.search_query.length > 0){
       this.coordinators = this.coordinators_o.filter((x:any) => { return (x.first_name + ' ' + x.last_name).toLowerCase().indexOf(this.search_query) > -1});
+      this.applyStatusFilter();
     }
-    else this.coordinators = this.coordinators_o;
+    else {
+      this.coordinators = this.coordinators_o;
+      this.applyStatusFilter();
+    }
+  }
+
+  applyStatusFilter(){
+    console.log('23432');
+    if (this.selected_filter == 'active') this.coordinators = this.coordinators.filter((x:any) => { return x.status == 'active'});
+    else if (this.selected_filter == 'all') this.coordinators = this.coordinators;
   }
 
   clearSearch(){
     this.search_query = '';
     this.coordinators = this.coordinators_o;
+  }
+
+  sort(field:string){
+    if (field == 'name'){
+      if (this.sort_name_order == 'asc') this.coordinators = this.coordinators.sort((a:any, b:any) => { return a.first_name.localeCompare(b.first_name) });
+      else this.coordinators = this.coordinators.sort((a:any, b:any) => { return b.first_name.localeCompare(a.first_name) });
+
+      this.sort_name_order = this.sort_name_order == 'asc' ? 'desc':'asc';
+    }
+    else if(field == 'production'){
+      if (this.sort_production_order == 'asc') this.coordinators = this.coordinators.sort((a:any, b:any) => { return a.production.localeCompare(b.production) });
+      else this.coordinators = this.coordinators.sort((a:any, b:any) => { return b.production.localeCompare(a.production) });
+
+      this.sort_production_order = this.sort_production_order == 'asc' ? 'desc':'asc';
+    }
   }
 
 }
