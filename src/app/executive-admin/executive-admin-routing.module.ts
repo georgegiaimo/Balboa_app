@@ -12,6 +12,7 @@ import { ExecutiveAdminEditMessagingGroupComponent } from './executive-admin-edi
 import { ExecutiveAdminMessageDetailsComponent } from './executive-admin-message-details/executive-admin-message-details.component';
 import { ExecutiveAdminMessagingComponent } from './executive-admin-messaging/executive-admin-messaging.component';
 import { ExecutiveAdminMessagingGroupsComponent } from './executive-admin-messaging-groups/executive-admin-messaging-groups.component';
+import { ExecutiveAdminDashboardComponent } from './executive-admin-dashboard/executive-admin-dashboard.component';
 
 const routes: Routes = [
   { path: 'production-details/:production_id', component: ExecutiveAdminProductionDetailsComponent, canActivate: [authGuard] },
@@ -25,6 +26,7 @@ const routes: Routes = [
   { path: 'edit-group/:group_id', component: ExecutiveAdminEditMessagingGroupComponent, canActivate: [authGuard] },
   { path: 'messages', component: ExecutiveAdminMessagingComponent, canActivate: [authGuard] },
   { path: 'messaging-groups', component: ExecutiveAdminMessagingGroupsComponent, canActivate: [authGuard] },
+  { path: 'dashboard', component: ExecutiveAdminDashboardComponent, canActivate: [authGuard] }
 ];
 
 @NgModule({
@@ -44,5 +46,6 @@ export const routingComponents = [
   ExecutiveAdminMessageDetailsComponent,
   ExecutiveAdminEditMessagingGroupComponent,
   ExecutiveAdminMessagingComponent,
-  ExecutiveAdminMessagingGroupsComponent
+  ExecutiveAdminMessagingGroupsComponent,
+  ExecutiveAdminDashboardComponent
 ]

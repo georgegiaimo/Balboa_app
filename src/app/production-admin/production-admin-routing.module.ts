@@ -11,6 +11,7 @@ import { ProductionAdminComposeMessageComponent } from './production-admin-compo
 import { ProductionAdminEditMessagingGroupComponent } from './production-admin-edit-messaging-group/production-admin-edit-messaging-group.component';
 import { ProductionAdminMessagingGroupsComponent } from './production-admin-messaging-groups/production-admin-messaging-groups.component';
 import { ProductionAdminMessageDetailsComponent } from './production-admin-message-details/production-admin-message-details.component';
+import { ProductionAdminDashboardComponent } from './production-admin-dashboard/production-admin-dashboard.component';
 
 const routes: Routes = [
   {path: 'production-details', component: ProductionAdminProductionDetailsComponent, canActivate: [authGuard]},
@@ -23,6 +24,7 @@ const routes: Routes = [
   {path: 'edit-group/:group_id', component: ProductionAdminEditMessagingGroupComponent, canActivate: [authGuard]},
   {path: 'mailing', component: ProductionAdminMailingComponent, canActivate: [authGuard]},
   {path: 'messaging-groups', component: ProductionAdminMessagingGroupsComponent, canActivate: [authGuard]},
+  {path: 'dashboard', component: ProductionAdminDashboardComponent, canActivate: [authGuard]}
 ];
 
 @NgModule({
@@ -41,5 +43,6 @@ export const routingComponents = [
   ProductionAdminComposeMessageComponent,
   ProductionAdminEditMessagingGroupComponent,
   ProductionAdminMessagingGroupsComponent,
-  ProductionAdminMessageDetailsComponent
+  ProductionAdminMessageDetailsComponent,
+  ProductionAdminDashboardComponent
 ]

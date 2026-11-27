@@ -28,6 +28,13 @@ export class ProductionsComponent implements OnInit {
   get_user_subscription!:Subscription;
   user:any;
 
+  number_active_productions!:number;
+  number_writers_room_productions!:number;
+  number_post_production_productions!:number;
+  number_completed_productions!:number;
+  number_all_productions!:number;
+
+  selected_filter:string = 'active';
   page_memory:any;
   
 
@@ -77,7 +84,7 @@ export class ProductionsComponent implements OnInit {
       //filter removed productions
       
 
-      //console.log('this.productions', this.productions);
+      console.log('this.productions', this.productions);
       
       this.productions.forEach((x:any) => {
         if (!x.status) x.status = 'unknown';
@@ -85,8 +92,25 @@ export class ProductionsComponent implements OnInit {
 
       this.productions_o = JSON.parse(JSON.stringify(this.productions));
 
+      this.number_active_productions = this.productions.filter((x:any) => { return x.status.toLowerCase() == 'active' }).length;
+      this.number_writers_room_productions = this.productions.filter((x:any) => { return x.status.toLowerCase() == 'writers room' }).length;
+      this.number_post_production_productions = this.productions.filter((x:any) => { return x.status.toLowerCase() == 'post production' }).length;
+      this.number_completed_productions = this.productions.filter((x:any) => { return x.status.toLowerCase() == 'completed' }).length;
+      this.number_all_productions = this.productions.length;
+
+
       if (this.page_memory){
         this.search_query = this.page_memory.search;
+        if(this.page_memory.filter) this.selected_filter = this.page_memory.filter;
+        this.onSearch();
+      }
+      else {
+        this.onSearch();
+      }
+
+      if (this.page_memory){
+        this.search_query = this.page_memory.search;
+        this.selected_filter = this.page_memory.filter;
         this.onSearch();
       }
 
@@ -94,16 +118,26 @@ export class ProductionsComponent implements OnInit {
   }
 
   onSearch(){
-
+    //search by name or email
+    if (this.search_query && this.search_query.length > 0){
       this.productions = this.productions_o.filter((x:any) => {
-        var result =  
-        (this.search_query ? (x.name.toLowerCase().indexOf(this.search_query.toLowerCase()) > -1): true) &&
-        (this.selected_status != 'All' ? (x.status.toLowerCase() == this.selected_status.toLowerCase()): true);
+        return (x.name.toLowerCase().indexOf(this.search_query.toLowerCase()) > -1);
+      });
+      this.applyStatusFilter();
+    }
+    else {
+      this.productions = this.productions_o;
+      this.applyStatusFilter();
+    }
 
-        return result;
-        ;
-      })
+    console.log('productions', this.productions);
+  }
 
+  applyStatusFilter(){
+    if (this.selected_filter == 'active') this.productions = this.productions.filter((x:any) => { return x.status.toLowerCase() == 'active'});
+    else if (this.selected_filter == 'writers-room') this.productions = this.productions.filter((x:any) => { return x.status.toLowerCase() == 'writers room'});
+    else if (this.selected_filter == 'post-production') this.productions = this.productions.filter((x:any) => { return x.status.toLowerCase() == 'post production'});
+    else if (this.selected_filter == 'completed') this.productions = this.productions.filter((x:any) => { return x.status.toLowerCase() == 'completed'});
   }
 
   onFilter(){
@@ -114,11 +148,12 @@ export class ProductionsComponent implements OnInit {
 
     this.search_query = '';
     this.productions = this.productions_o;
+    this.applyStatusFilter();
 
   }
 
   gotoProductionDetails(item:any){
-    this.navigationService.savePage( this.router.url, this.search_query, 'u/production-details/' + item.production_id, undefined);
+    this.navigationService.savePage( this.router.url, this.search_query, 'u/production-details/' + item.production_id, this.selected_filter);
     this.router.navigate(['u/production-details/' + item.production_id]);
   }
 

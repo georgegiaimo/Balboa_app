@@ -85,6 +85,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   loadData(){
     this.reportsService.GetDashboardData().subscribe((response:any) => {
+      console.log('response', response);
       this.productions = response.data.productions;
       this.active_productions = this.productions.filter((x:any) => { return (x.status ? x.status.toLowerCase() == 'active':false)});
 

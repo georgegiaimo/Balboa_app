@@ -5,6 +5,7 @@ import { ProductionAdminRoutingModule, routingComponents } from './production-ad
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ProductionAdminSidemenuComponent } from './production-admin-sidemenu/production-admin-sidemenu.component';
 import { SharedModule } from '../shared/shared.module';
+import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
 
 
 @NgModule({
@@ -18,7 +19,11 @@ import { SharedModule } from '../shared/shared.module';
     FormsModule,
     SharedModule,
     ReactiveFormsModule,
-    ProductionAdminRoutingModule
+    ProductionAdminRoutingModule,
+    BaseChartDirective
+  ],
+  providers: [
+    provideCharts(withDefaultRegisterables())
   ]
 })
 export class ProductionAdminModule { }

@@ -131,7 +131,7 @@ export class UsersComponent implements OnInit {
       this.applyStatusFilter();
     }
 
-    console.log('users', this.users);
+    //console.log('users', this.users);
   }
 
   applyStatusFilter(){
@@ -142,6 +142,7 @@ export class UsersComponent implements OnInit {
   clearSearch(){
     this.search_query = '';
     this.users = this.users_o;
+    this.applyStatusFilter();
   }
 
   gotoUserDetails(user:any){

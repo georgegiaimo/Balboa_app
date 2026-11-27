@@ -137,7 +137,7 @@
                                     <div class="text-sm font-medium text-gray-900">{{ x.email }}</div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="text-sm font-medium text-gray-900">{{ x.production }}</div>
+                                    <div class="text-sm font-medium text-gray-900 cursor-pointer hover:underline" (click)="gotoProduction(x)">{{ x.production }}</div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <span [class]="getIsExecClass(x.is_executive)"

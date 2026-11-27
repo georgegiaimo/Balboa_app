@@ -6,7 +6,7 @@ import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2
 import { DomainsChartComponent } from './domains-chart/domains-chart.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedModule } from '../shared/shared.module';
-import { UserHistoricalChartComponent } from './user-historical-chart/user-historical-chart.component';
+//import { UserHistoricalChartComponent } from './user-historical-chart/user-historical-chart.component';
 
 
 @NgModule({
@@ -14,7 +14,7 @@ import { UserHistoricalChartComponent } from './user-historical-chart/user-histo
     routingComponents,
     ProductionsChartComponent, 
     DomainsChartComponent,
-    UserHistoricalChartComponent
+    //UserHistoricalChartComponent
   ],
   imports: [
     CommonModule,

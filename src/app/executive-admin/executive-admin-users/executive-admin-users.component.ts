@@ -5,6 +5,7 @@ import { DocsService } from '../../services/docs.service';
 import { firstValueFrom, Subscription } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { GoogleService } from '../../services/google.service';
+import { NavigationService } from '../../services/navigation.service';
 @Component({
   selector: 'app-executive-admin-users',
   standalone:false,
@@ -37,12 +38,20 @@ export class ExecutiveAdminUsersComponent implements OnInit {
 
   show_syncing_data:boolean = false;
 
+  number_active_users!:number;
+  number_inactive_users!:number;
+  number_all_users!:number;
+
+  selected_filter:string = 'active';
+  page_memory:any;
+
 
   constructor(
     public apisService:ApisService,
     public docsService:DocsService,
     public authService:AuthService,
     public googleService: GoogleService,
+    public navigationService: NavigationService,
     private router: Router
   ){}
 
@@ -63,6 +72,8 @@ export class ExecutiveAdminUsersComponent implements OnInit {
         this.router.navigate(['/login']);
       }
     });
+
+    this.page_memory = this.navigationService.getPageMemory(this.router.url);
   }
 
   
@@ -70,54 +81,55 @@ export class ExecutiveAdminUsersComponent implements OnInit {
     if (this.get_user_subscription) this.get_user_subscription.unsubscribe();
   }
 
-  loadData(){
-    this.apisService.GetUsersForExecutiveAdmin(this.user.admin_id).subscribe((data:any) => {
-      
-      console.log('data', data);
+  loadData() {
+    this.apisService.GetUsersForExecutiveAdmin(this.user.admin_id).subscribe((data: any) => {
+
+      //console.log('data', data);
       this.users = data.data;
 
       this.users_o = JSON.parse(JSON.stringify(this.users));
 
-    })
-  }
+      this.number_active_users = this.users.filter((x: any) => { return x.status == 'active' }).length;
+      this.number_inactive_users = this.users.filter((x: any) => { return x.status == 'inactive' || x.status == 'removed' }).length;
+      this.number_all_users = this.users.length;
 
+      if (this.page_memory) {
+        this.search_query = this.page_memory.search;
+        if (this.page_memory.filter) this.selected_filter = this.page_memory.filter;
+        this.onSearch();
+      }
+      else {
+        this.onSearch();
+      }
 
-  loadUsers(){
-    this.apisService.GetUsers().subscribe((response:any) => {
-      this.users = response.data;
-
-      this.users.forEach((x:any) => {
-
-        var user_name = x.first_name + ' ' + x.last_name;
-        x.name = user_name;
-
-        var current_assignment = x.productions.find((n:any) => { return n.assignment_status == 'active'});
-        if (current_assignment) {
-          x.assignment = current_assignment;
-          x.status = 'active';
-        }
-      });
-
-      //console.log('this.users', response.data);
-      this.users_o = JSON.parse(JSON.stringify(this.users));
     })
   }
 
   onSearch(){
     //search by name or email
-    if (this.search_query.length > 0){
+    if (this.search_query && this.search_query.length > 0){
       this.users = this.users_o.filter((x:any) => {
-        return ((x.first_name + ' ' + x.last_name).toLowerCase().indexOf(this.search_query.toLowerCase()) > -1) || (x.personal_email.toLowerCase().indexOf(this.search_query.toLowerCase()) > -1);
+        return (x.name.toLowerCase().indexOf(this.search_query.toLowerCase()) > -1) || (x.personal_email.toLowerCase().indexOf(this.search_query.toLowerCase()) > -1);
       });
+      this.applyStatusFilter();
     }
     else {
       this.users = this.users_o;
+      this.applyStatusFilter();
     }
+
+    console.log('users', this.users);
+  }
+
+  applyStatusFilter(){
+    if (this.selected_filter == 'active') this.users = this.users.filter((x:any) => { return x.status == 'active'});
+    else if (this.selected_filter == 'inactive') this.users = this.users.filter((x:any) => { return x.status == 'inactive' || x.status == 'removed'});
   }
 
   clearSearch(){
     this.search_query = '';
     this.users = this.users_o;
+    this.applyStatusFilter();
   }
 
   gotoUserDetails(user:any){
@@ -223,6 +235,19 @@ export class ExecutiveAdminUsersComponent implements OnInit {
       this.show_syncing_data = false;
       this.loadData();
     })
+  }
+
+  gotoProduction(item:any){
+    //console.log('item', item);
+    //find active production
+    if (!item.productions) return;
+
+    //find active produciton
+    var active_production = item.productions.find((x:any) => { return x.assignment_status == 'active'});
+    if (active_production){
+      this.navigationService.savePage( this.router.url, this.search_query, '/e/production-details/'+ active_production.production_id, undefined);
+      this.router.navigate(['e/production-details/'+ active_production.production_id]);
+    }
   }
 
 }

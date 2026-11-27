@@ -40,6 +40,22 @@ export class ReportsService {
     ) 
   }
 
+  GetDashboardDataProduction(production_id:number): Observable<any> {
+    return this.http.get<any>(this.baseurl + '/getDashboardDataProduction?id=' + production_id, this.httpOptions)
+    .pipe(
+      retry(0),
+      catchError(this.errorHandl),
+    ) 
+  }
+
+  GetDashboardDataExecutive(admin_id:number): Observable<any> {
+    return this.http.get<any>(this.baseurl + '/getDashboardDataExecutive?id=' + admin_id, this.httpOptions)
+    .pipe(
+      retry(0),
+      catchError(this.errorHandl),
+    ) 
+  }
+
 
   // Error handling
   errorHandl(error:any) {

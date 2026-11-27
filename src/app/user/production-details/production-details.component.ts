@@ -51,6 +51,12 @@ export class ProductionDetailsComponent implements OnInit, OnDestroy {
   get_user_subscription!:Subscription;
   user:any;
 
+  selected_filter:string = 'active';
+
+  number_active_users!:number;
+  number_inactive_users!:number;
+  number_all_users!:number;
+
   constructor(
     public apisService: ApisService,
     public docsService: DocsService,
@@ -105,6 +111,11 @@ export class ProductionDetailsComponent implements OnInit, OnDestroy {
         timestamp: Date.now()
       }).subscribe();
 
+      this.number_active_users = this.users.filter((x:any) => { return x.assignment_status == 'active' }).length;
+      this.number_inactive_users = this.users.filter((x:any) => { return x.assignment_status == 'inactive' }).length;
+      this.number_all_users = this.users.length;
+
+      this.filterUsers();
       
     });
 
@@ -140,17 +151,30 @@ export class ProductionDetailsComponent implements OnInit, OnDestroy {
   }
 
   filterUsers(){
-    if (this.user_search_query.length > 0){
+    if (this.user_search_query && this.user_search_query.length > 0){
       this.users = this.users_o.filter((x:any) => {
         var user_name = x.first_name + ' ' + x.last_name;
         return user_name.toLowerCase().indexOf(this.user_search_query.toLowerCase()) > -1;
-      })
+      });
+      this.applyStatusFilter();
     }
+    else {
+      this.users = this.users_o;
+      this.applyStatusFilter();
+    }
+
+    //console.log('users', this.users);
+  }
+
+  applyStatusFilter(){
+    if (this.selected_filter == 'active') this.users = this.users.filter((x:any) => { return x.assignment_status == 'active'});
+    else if (this.selected_filter == 'inactive') this.users = this.users.filter((x:any) => { return x.assignment_status == 'inactive'});
   }
 
   clearSearch(){
     this.user_search_query = '';
     this.users = this.users_o;
+    this.applyStatusFilter();
   }
 
   gotoProductions(){

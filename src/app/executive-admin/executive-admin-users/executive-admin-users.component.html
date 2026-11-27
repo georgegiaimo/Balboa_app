@@ -66,7 +66,43 @@
                     </button>
                     }
                 </div>
+
+                <div class="inline-flex rounded-lg bg-gray-100 p-1 gap-1 flex-1 flex justify-center">
+
+  <button
+    (click)="selected_filter = 'active';onSearch()"
+    [ngClass]="selected_filter === 'active'
+      ? 'bg-green-100 text-green-800 border-green-200 shadow-sm'
+      : 'text-gray-500 hover:text-gray-700'"
+    class="px-4 py-1.5 text-sm font-medium rounded-md
+           cursor-pointer transition-colors">
+    Show Active ({{number_active_users}})
+  </button>
+
+  <button
+    (click)="selected_filter = 'inactive';onSearch()"
+    [ngClass]="selected_filter === 'inactive'
+      ? 'bg-yellow-100 text-yellow-800 border-yellow-200 shadow-sm'
+      : 'text-gray-500 hover:text-gray-700'"
+    class="px-4 py-1.5 text-sm font-medium rounded-md
+           cursor-pointer transition-colors">
+    Show Inactive ({{number_inactive_users}})
+  </button>
+  <button
+    (click)="selected_filter = 'all';onSearch()"
+    [ngClass]="selected_filter === 'all'
+      ? 'bg-white text-teal-700 shadow-sm'
+      : 'text-gray-500 hover:text-gray-700'"
+    class="px-4 py-1.5 text-sm font-medium rounded-md
+           cursor-pointer transition-colors">
+    Show All ({{number_all_users}})
+  </button>
+
+</div>
+
             </div>
+
+            
         
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col min-h-0 overflow-hidden">
             
@@ -147,7 +183,7 @@
                                 <td class="px-6 py-4 whitespace-nowrap truncate max-w-[120px]"> <!-- truncate max-w-[120px] cursor-pointer hover:underline (click)="gotoUserDetails(x)" -->
                                     <div class="text-sm font-medium text-gray-900">{{ x.first_name }}&nbsp;{{ x.last_name }}</div>
                                 </td>
-                                 <td class="px-6 py-4 whitespace-nowrap truncate max-w-[220px]"><!-- truncate max-w-[180px] -->
+                                 <td class="px-6 py-4 whitespace-nowrap truncate max-w-[220px] cursor-pointer hover:underline" (click)="gotoProduction(x)"><!-- truncate max-w-[180px] -->
                                     <div class="text-sm font-medium text-gray-900">{{ x.productions[0].name }}</div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap truncate max-w-[180px]"><!-- truncate max-w-[180px] -->

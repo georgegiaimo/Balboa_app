@@ -123,4 +123,11 @@ export class CoordinatorsComponent {
     }
   }
 
+  gotoProduction(item:any){
+    console.log('item', item);
+    if (!item.assignment) return;
+    this.navigationService.savePage( this.router.url, this.search_query, '/u/production-details/'+ item.assignment.production_id, undefined);
+    this.router.navigate(['u/production-details/'+ item.assignment.production_id]);
+  }
+
 }

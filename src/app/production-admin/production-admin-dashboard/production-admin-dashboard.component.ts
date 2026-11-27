@@ -1,0 +1,201 @@
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ReportsService } from '../../services/reports.service';
+import { Router } from '@angular/router';
+import { CommonService } from '../../services/common.service';
+import { GoogleService } from '../../services/google.service';
+import { LogsService } from '../../services/logs.service';
+import { Subscription } from 'rxjs';
+import { AuthService } from '../../services/auth.service';
+
+@Component({
+  selector: 'app-production-admin-dashboard',
+  standalone: false,
+  templateUrl: './production-admin-dashboard.component.html',
+  styleUrl: './production-admin-dashboard.component.css'
+})
+export class ProductionAdminDashboardComponent implements OnInit, OnDestroy {
+
+  production!:any;
+  active_productions!:any[];
+  domains!:any[];
+  historical_data!:any[];
+
+  number_active_users!:number;
+  number_all_users!:number;
+  number_productions!:number;
+
+  last_updated!:string;
+  writers_room_productions!:number;
+  post_production_productions!:number;
+
+  show_syncing_data:boolean = false;
+
+  get_user_subscription!:Subscription;
+  user:any;
+
+  selected_view:string = 'Features';
+
+  chart_data!:any[];
+  activity!:any[];
+  users!:any[];
+
+  constructor(
+    public reportsService: ReportsService,
+    public commonService: CommonService,
+    public googleService: GoogleService,
+    public logsService: LogsService,
+    public authService: AuthService,
+    private router: Router
+  ){}
+
+  ngOnInit(): void {
+    
+
+    this.get_user_subscription = this.authService.currentUserSubject.subscribe((currentUser) => {
+      if (currentUser) {
+        this.user = currentUser;
+        this.loadData();
+
+        this.logsService.WriteToLogs({
+          admin_id: this.user.admin_id,
+          action: '/dashboard',
+          timestamp: Date.now()
+        }).subscribe();
+
+      }
+      //this.loadHours();
+      else {
+        console.log('@dashboard logout');
+        this.router.navigate(['/login']);
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    if(this.get_user_subscription) this.get_user_subscription.unsubscribe();
+  }
+
+  gotoDomainDetails(item:any){
+    this.router.navigate(['u/domain-details/' + item.domain]);
+  }
+
+  gotoProduction(item:any){
+    this.router.navigate(['u/production-details/' + item.production_id]);
+  }
+
+  gotoProductions(){
+    this.router.navigate(['u/productions']);
+  }
+
+  loadData(){
+
+    console.log('this.user', this.user);
+    this.reportsService.GetDashboardDataProduction(this.user.production_id).subscribe((response:any) => {
+
+      console.log('response', response);
+      this.production = response.data.production;
+      this.historical_data = response.data.historical_data.history;
+      this.users = response.data.users;
+      this.activity = response.data.activity;
+      this.processActivityData();
+
+
+      this.number_active_users = response.data.users.filter((x:any) => { return x.assignment_status == 'active'; }).length;
+      this.number_all_users = response.data.users.length;
+
+      console.log('this.historical_data',this.historical_data);
+
+      this.chart_data = this.historical_data.map((x:any) => {
+        return {
+          date: `${x.month} ${x.year}`,
+          users: x.count
+        }
+      });
+
+
+      //console.log('historical data', this.historical_data);
+
+      //calculate number of users
+      /*
+      var users = 0;
+      this.productions.forEach((x:any) => {
+        users += x.active_users;
+      });
+
+      this.last_updated = this.commonService.getWhen(this.historical_data[this.historical_data.length-1].timestamp);
+
+      this.number_users = users;
+      this.number_productions = this.productions.filter((x:any) => { return x.status ? x.status.toLowerCase() == 'active':false; }).length;
+      */
+    })
+  }
+
+  syncNow(){
+    this.show_syncing_data = true;
+
+     this.logsService.WriteToLogs({
+      admin_id: this.user.admin_id,
+      action: 'Performed Data Sync from dashboard',
+      timestamp: Date.now()
+    }).subscribe();
+
+    this.googleService.SyncData().subscribe((response:any) => {
+      this.show_syncing_data = false;
+      this.loadData();
+    })
+  }
+
+  goToTVDashboard(){
+    this.router.navigate(['u/dashboard']);
+  }
+
+  processActivityData(){
+
+    this.activity.forEach((x:any) => {
+      x.template = x.template.replace(' from {1}','');
+      x.template = x.template.replace(' to {1}','');
+    });
+
+    this.activity.forEach((x:any) => {
+        x.segments = [];
+        var params = JSON.parse(x.params);
+        var segmentsx = x.template.split(/(\{.\})/g);
+        var ctr = 0;
+        segmentsx.forEach((n:any) => {
+          var segment:any = {}
+          segment.is_token = this.isToken(n);
+          if (segment.is_token) {
+            segment.param = this.getParam(n,params);
+            if (segment.param.type == 'user') segment.url = '/u/user-details/' + segment.param.id;
+            else if (segment.param.type == 'production') segment.url = '/u/production-details/' + segment.param.id;
+          }
+          else segment.text = n;
+          
+          segment.ctr = ctr;
+          ctr += 1;
+          x.segments.push(segment);
+        });
+      });
+
+      //console.log('activity', this.activity);
+  }
+
+  // Helper to find which param matches the {0} or {1} token
+  getParam(token: string, params: any[]) {
+    const index = parseInt(token.replace(/[{}]/g, ''), 10);
+    return params[index];
+  }
+
+  isToken(segment: string): boolean {
+    return /^\{.\}$/.test(segment);
+  }
+
+  gotoUsers(){
+    this.router.navigate(['p/users']);
+  }
+
+  gotoActivity(){
+    this.router.navigate(['p/activity']);
+  }
+
+}

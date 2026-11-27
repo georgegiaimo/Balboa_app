@@ -275,7 +275,7 @@ export class SetupTwoFactorAuthenticationComponent implements OnInit{
             //console.log('navigate to admin ----------->');
             this.router.navigate(['u/dashboard']);
            }
-           else if (this.user.role == 'production-admin') this.router.navigate(['p/production-details']);
+           else if (this.user.role == 'production-admin') this.router.navigate(['p/dashboard']);
            else if (this.user.role == 'executive-admin') this.router.navigate(['e/productions']);
         }
       });

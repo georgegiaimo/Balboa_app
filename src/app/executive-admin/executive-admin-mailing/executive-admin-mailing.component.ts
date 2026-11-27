@@ -52,7 +52,7 @@ export class ExecutiveAdminMailingComponent implements OnInit {
   loadData(){
     
     this.apisService.GetMailingForExecutiveAdmin(this.user.admin_id).subscribe((data:any) => {
-      console.log('data', data);
+      //console.log('data', data);
       this.emails = data.data;
       this.emails_o = JSON.parse(JSON.stringify(this.emails));
 

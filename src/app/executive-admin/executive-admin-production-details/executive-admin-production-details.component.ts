@@ -50,6 +50,12 @@ export class ExecutiveAdminProductionDetailsComponent implements OnInit, OnDestr
   get_user_subscription!:Subscription;
   user:any;
 
+  selected_filter:string = 'active';
+
+  number_active_users!:number;
+  number_inactive_users!:number;
+  number_all_users!:number;
+
   constructor(
     public apisService: ApisService,
     public docsService: DocsService,
@@ -94,7 +100,7 @@ export class ExecutiveAdminProductionDetailsComponent implements OnInit, OnDestr
 
   loadProduction(){
     this.apisService.GetProductionDetails(this.production_id).subscribe((data:any) => {
-      console.log('data', data);
+      //console.log('data', data);
       this.production = data.data.production;
       this.users = data.data.users;
       this.users_o = JSON.parse(JSON.stringify(this.users));
@@ -103,9 +109,15 @@ export class ExecutiveAdminProductionDetailsComponent implements OnInit, OnDestr
       this.coordinators = data.data.coordinators;
       this.activity = data.data.activity;
       this.processActivityData();
-      console.log('users', this.users);
+      //console.log('users', this.users);
       //console.log('coordinators', this.coordinators);
       //console.log('activity', this.activity);
+
+      this.number_active_users = this.users.filter((x:any) => { return x.assignment_status == 'active' }).length;
+      this.number_inactive_users = this.users.filter((x:any) => { return x.assignment_status == 'inactive' }).length;
+      this.number_all_users = this.users.length;
+
+      this.filterUsers();
 
       
     });
@@ -142,17 +154,30 @@ export class ExecutiveAdminProductionDetailsComponent implements OnInit, OnDestr
   }
 
   filterUsers(){
-    if (this.user_search_query.length > 0){
+    if (this.user_search_query && this.user_search_query.length > 0){
       this.users = this.users_o.filter((x:any) => {
         var user_name = x.first_name + ' ' + x.last_name;
         return user_name.toLowerCase().indexOf(this.user_search_query.toLowerCase()) > -1;
-      })
+      });
+      this.applyStatusFilter();
     }
+    else {
+      this.users = this.users_o;
+      this.applyStatusFilter();
+    }
+
+    //console.log('users', this.users);
   }
 
+  applyStatusFilter(){
+    if (this.selected_filter == 'active') this.users = this.users.filter((x:any) => { return x.assignment_status == 'active'});
+    else if (this.selected_filter == 'inactive') this.users = this.users.filter((x:any) => { return x.assignment_status == 'inactive'});
+  }
+  
   clearSearch(){
     this.user_search_query = '';
     this.users = this.users_o;
+    this.applyStatusFilter();
   }
 
   gotoProductions(){

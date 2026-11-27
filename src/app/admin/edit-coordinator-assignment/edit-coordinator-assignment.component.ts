@@ -67,9 +67,9 @@ export class EditCoordinatorAssignmentComponent {
 
   loadCoordinator(){
     this.apisService.GetCoordinator(this.coordinator_id).subscribe((data:any) => {
-      console.log('data', data);
+      //console.log('data', data);
       this.coordinator = data.data;
-      console.log('this.coordinator',this.coordinator);
+      //console.log('this.coordinator',this.coordinator);
     })
   }
 
