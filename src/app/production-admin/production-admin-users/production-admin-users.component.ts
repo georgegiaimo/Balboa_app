@@ -81,7 +81,7 @@ export class ProductionAdminUsersComponent implements OnInit, OnDestroy {
     this.apisService.GetProductionDetails(this.user.production_id).subscribe((data:any) => {
       this.production = data.data.production;
       this.users = data.data.users;
-      this.users_o = JSON.parse(JSON.stringify(this.users));
+      //this.users_o = JSON.parse(JSON.stringify(this.users));
 
       this.number_active_users = this.users.filter((x:any) => { return x.assignment_status == 'active' }).length;
       this.number_inactive_users = this.users.filter((x:any) => { return x.assignment_status == 'inactive' }).length;
@@ -95,6 +95,22 @@ export class ProductionAdminUsersComponent implements OnInit, OnDestroy {
       //console.log('users', this.users);
       //console.log('coordinators', this.coordinators);
       //console.log('production', this.production);
+      this.users.forEach((x:any) => {
+
+        var user_name = x.first_name + ' ' + x.last_name;
+        x.name = user_name;
+
+        /*
+        var current_assignment = x.productions.find((n:any) => { return n.assignment_status == 'active'});
+        if (current_assignment) {
+          x.assignment = current_assignment;
+          x.status = 'active';
+        }
+        */
+      });
+
+      //console.log('this.users', response.data);
+      this.users_o = JSON.parse(JSON.stringify(this.users));
 
       
     });

@@ -87,6 +87,11 @@ export class ExecutiveAdminUsersComponent implements OnInit {
       //console.log('data', data);
       this.users = data.data;
 
+      this.users.forEach((x:any) => {
+        var user_name = x.first_name + ' ' + x.last_name;
+        x.name = user_name;
+      });
+
       this.users_o = JSON.parse(JSON.stringify(this.users));
 
       this.number_active_users = this.users.filter((x: any) => { return x.status == 'active' }).length;
