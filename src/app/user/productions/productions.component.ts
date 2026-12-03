@@ -34,7 +34,7 @@ export class ProductionsComponent implements OnInit {
   number_completed_productions!:number;
   number_all_productions!:number;
 
-  selected_filter:string = 'active';
+  selected_filter:string = 'all';
   page_memory:any;
   
 

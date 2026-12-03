@@ -50,7 +50,7 @@ export class ProductionAdminUsersComponent implements OnInit, OnDestroy {
   number_inactive_users!:number;
   number_all_users!:number;
 
-  selected_filter:string = 'active';
+  selected_filter:string = 'all';
 
   constructor(
     public apisService:ApisService,

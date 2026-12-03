@@ -50,7 +50,7 @@ export class ProductionAdminProductionDetailsComponent implements OnInit {
   get_user_subscription!:Subscription;
   user:any;
 
-  selected_filter:string = 'active';
+  selected_filter:string = 'all';
 
   number_active_users!:number;
   number_inactive_users!:number;

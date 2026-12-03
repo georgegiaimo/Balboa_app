@@ -37,7 +37,7 @@ export class UsersComponent implements OnInit {
   user:any;
 
   page_memory:any;
-  selected_filter:string = 'active';
+  selected_filter:string = 'all';
 
   number_active_users!:number;
   number_inactive_users!:number;

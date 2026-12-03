@@ -19,7 +19,7 @@ export class CoordinatorsComponent {
   sort_name_order:string = 'asc';
   sort_production_order:string = 'asc';
 
-  selected_filter:string = 'active';
+  selected_filter:string = 'all';
 
   number_active_users!:number;
   number_all_users!:number;
