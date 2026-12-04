@@ -89,6 +89,7 @@ export class EditIdentityClientExtendedDataComponent implements OnInit {
           has_airtable: this.extended_data.has_airtable,
           adobe_charge_number: this.extended_data.adobe_charge_number,
           airtable_charge_number: this.extended_data.airtable_charge_number,
+          notes: this.extended_data.notes,
         });
 
       }
