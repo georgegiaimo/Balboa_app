@@ -177,8 +177,8 @@ export class SetupTwoFactorAuthenticationComponent implements OnInit{
     // Handle skip logic (e.g., navigate to dashboard)
     //console.log('response', response);
     if (this.user.role == 'admin') this.router.navigate(['u/dashboard']);
-    else if (this.user.role == 'production-admin') this.router.navigate(['p/production-details']);
-    else if (this.user.role == 'executive-admin') this.router.navigate(['e/productions']);
+    else if (this.user.role == 'production-admin') this.router.navigate(['p/dashboard']);
+    else if (this.user.role == 'executive-admin') this.router.navigate(['e/dashboard']);
 
   }
 

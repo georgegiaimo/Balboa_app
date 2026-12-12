@@ -4,13 +4,15 @@ import { SidemenuComponent } from './sidemenu/sidemenu.component';
 import { SimpleEditorComponent } from './simple-editor/simple-editor.component';
 import { UserHistoricalChartComponent } from './user-historical-chart/user-historical-chart.component';
 import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
+import { AccountChangesChartComponent } from './account-changes-chart/account-changes-chart.component';
 
 
 @NgModule({
   declarations: [
     SidemenuComponent, 
     SimpleEditorComponent,
-    UserHistoricalChartComponent
+    UserHistoricalChartComponent,
+    AccountChangesChartComponent
   ],
   imports: [
     CommonModule,
@@ -19,7 +21,8 @@ import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2
   exports: [
     SidemenuComponent, 
     SimpleEditorComponent,
-    UserHistoricalChartComponent
+    UserHistoricalChartComponent,
+    AccountChangesChartComponent
   ],
   providers: [
     provideCharts(withDefaultRegisterables())

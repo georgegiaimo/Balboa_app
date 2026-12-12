@@ -10,7 +10,7 @@ import { AuthService } from '../../services/auth.service';
 @Component({
   selector: 'app-executive-admin-dashboard',
   standalone: false,
-  templateUrl: './executive-admin-dashboard.component.html',
+  templateUrl: './executive-admin-dashboard2.component.html',
   styleUrl: './executive-admin-dashboard.component.css'
 })
 export class ExecutiveAdminDashboardComponent implements OnInit, OnDestroy {
@@ -38,6 +38,10 @@ export class ExecutiveAdminDashboardComponent implements OnInit, OnDestroy {
   chart_data!:any[];
   activity!:any[];
   users!:any[];
+
+  production:any;
+  historical_data_current:any;
+  chart_data2:any;
 
   constructor(
     public reportsService: ReportsService,
@@ -91,10 +95,10 @@ export class ExecutiveAdminDashboardComponent implements OnInit, OnDestroy {
 
   loadData(){
 
-    console.log('this.user', this.user);
+    //console.log('this.user', this.user);
     this.reportsService.GetDashboardDataExecutive(this.user.admin_id).subscribe((response:any) => {
 
-      console.log('response', response);
+      //console.log('response', response);
       this.productions = response.data.productions;
       this.historical_data = response.data.historical_data;
       this.users = response.data.users;
@@ -105,12 +109,28 @@ export class ExecutiveAdminDashboardComponent implements OnInit, OnDestroy {
       this.number_active_users = response.data.users.filter((x:any) => { return x.assignment_status == 'active'; }).length;
       this.number_all_users = response.data.users.length;
 
-      console.log('this.historical_data',this.historical_data);
+      this.activity.forEach((x:any) => {
+        var params = JSON.parse(x.params);
+        x.user_name = params[0].text.split('(')[0];
+      })
+
+      this.historical_data_current = this.historical_data.find((x:any) => { return x.is_current_month;});
+      //console.log('this.historical_data_current',this.historical_data_current);
+
+      //console.log('this.historical_data',this.historical_data);
 
       this.chart_data = this.historical_data.map((x:any) => {
         return {
-          date: `${x.month} ${x.year}`,
+          date: `${x.month.slice(0,3)} ${x.year}`,
           users: x.count
+        }
+      });
+
+      this.chart_data2 = this.historical_data.map((x:any) => {
+        return {
+          date: `${x.month.slice(0,3)} ${x.year}`,
+          added: x.number_of_added_users,
+          removed: x.number_of_removed_users
         }
       });
 
@@ -200,6 +220,27 @@ export class ExecutiveAdminDashboardComponent implements OnInit, OnDestroy {
 
   gotoActivity(){
     this.router.navigate(['e/activity']);
+  }
+
+  getStatusClass(status: string): string {
+    switch (status ? status.toLowerCase():'') {
+      case 'active':
+        return 'bg-green-100 text-green-800 border-green-200';
+      case 'inactive':
+        return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+      case 'writers room':
+        return 'bg-blue-100 text-blue-800 border-blue-200';
+      case 'removed':
+       return 'bg-gray-100 text-gray-800 border-gray-100';
+      case 'unknown':
+        return 'bg-grey-100 text-grey-800 border-grey-200';
+      default:
+        return 'bg-gray-100 text-gray-800 border-gray-200';
+    }
+  }
+
+  gotoProductionDetails(item:any){
+    this.router.navigate(['e/production-details/' + item.production_id]);
   }
 
 }

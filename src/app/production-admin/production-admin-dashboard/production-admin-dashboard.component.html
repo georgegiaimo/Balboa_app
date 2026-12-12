@@ -7,7 +7,12 @@
       
     <header class="bg-white shadow-sm p-4 flex justify-between items-center">
         @if(production){
-      <h1 class="text-xl font-semibold text-gray-800">{{ production.name }}</h1>
+      <h1 class="text-xl font-semibold text-gray-800">{{ production.name }}
+        <span>&nbsp;
+          <div class="bg-blue-200 text-blue-800 inline p-2 rounded-md">{{ production.type }}</div>
+          <div class="text-grey-600 text-sm inline pl-4">{{ production.number_of_episodes }}&nbsp;episodes</div>
+        </span>
+      </h1>
         }
       <div class="flex items-center space-x-4">
         <span class="text-sm text-gray-500">Last updated: {{last_updated}}</span>
@@ -28,26 +33,33 @@
 
     <div class="p-6 space-y-6">
       
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
         <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-          <p class="text-sm font-medium text-gray-500 uppercase">Users (Active / All Time)</p>
-          <p class="text-3xl font-bold text-gray-900">{{number_active_users}} / {{ number_all_users }}
+          <p class="text-sm font-medium text-gray-500 uppercase">Currently Active</p>
+          <p class="text-3xl font-bold text-gray-900">{{number_active_users}}
+
+          </p>
+          <!--<p class="text-xs text-green-500 mt-2">↑ 12% from last month</p>-->
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+          <p class="text-sm font-medium text-gray-500 uppercase">Total Users</p>
+          <p class="text-3xl font-bold text-gray-900">{{ number_all_users }}
 
           </p>
           <!--<p class="text-xs text-green-500 mt-2">↑ 12% from last month</p>-->
         </div>
         <div class="md:col-span-1 bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-          <p class="text-sm font-medium text-gray-500 uppercase">Type</p>
+          <p class="text-sm font-medium text-gray-500 uppercase">Added this month</p>
           @if(production){
-          <p class="text-3xl font-bold text-gray-900">{{production.type}}</p>
+          <p class="text-3xl font-bold text-gray-900">{{historical_data_current ? historical_data_current.added.length:0}}</p>
           }
           <!--<p class="text-xs text-blue-500 mt-2">8 Currently live</p>-->
         </div>
 
         <div class="md:col-span-1 bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-          <p class="text-sm font-medium text-gray-500 uppercase">Episodes</p>
+          <p class="text-sm font-medium text-gray-500 uppercase">Removed this month</p>
           @if(production){
-          <p class="text-3xl font-bold text-gray-900">{{production.number_of_episodes}}</p>
+          <p class="text-3xl font-bold text-gray-900">{{historical_data_current ? historical_data_current.removed.length:0}}</p>
           }
           <!--<p class="text-xs text-blue-500 mt-2">8 Currently live</p>-->
         </div>
@@ -60,9 +72,42 @@
         -->
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+       <div class="grid grid-cols-2 lg:grid-cols-5 gap-6">
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 lg:col-span-3">
+      
+      
+        <h3 class="font-semibold text-gray-700 mb-4">Daily Users</h3>
+        <div class="h-80 flex items-center justify-center bg-gray-50 rounded-lg border-dashed border-2 border-gray-200">
+          @if(historical_data){ 
+            
+          <app-user-historical-chart [data]="chart_data" [production_only]="true"></app-user-historical-chart> 
+          
+          }
+        </div>
+      </div>
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 lg:col-span-2">
+        <h3 class="font-semibold text-gray-700 mb-4">Membership Changes</h3>
+        <div class="h-80 flex items-center justify-center bg-gray-50 rounded-lg border-dashed border-2 border-gray-200">
+          @if(historical_data){ 
+        <app-account-changes-chart [data]="chart_data2" [production_only]="true"></app-account-changes-chart> 
+          }
+         </div> 
+      </div>
+    </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-2 gap-6">
         <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 lg:col-span-1">
-          <h3 class="font-semibold text-gray-700 mb-4">Latest Activity</h3>
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <h3 class="font-semibold text-gray-700 mb-4 inline">Latest Activity</h3>
+            <button type="button" (click)="gotoActivity()" class="inline-flex items-center gap-1 text-xs font-medium text-gray-500
+                                 hover:text-gray-800 transition-colors">
+              See All
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
           <div class="h-96 overflow-auto bg-gray-50 rounded-lg border-dashed border-2 border-gray-200">
              <!--<span class="text-gray-400">Pie Chart: Production Status</span>-->
              @if (activity){
@@ -70,6 +115,7 @@
                     <table class="min-w-full divide-y divide-gray-200">
                         <thead class="bg-gray-50">
                             <tr>
+                              <th></th>
                                 <th scope="col"
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                     Date
@@ -90,16 +136,61 @@
                         <tbody class="bg-white divide-y divide-gray-200">
                            @for(x of activity.slice(0,5); track x.report_action_id){
                             <tr class="hover:bg-gray-50 transition-colors">
+                                <td>
+                                  @if(x.action == 'new-assignment'){
+                                  <div class="bg-green-100 text-green-500 rounded-md text-sm w-fit">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                      stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                      <path d="M12 5v14M5 12h14" />
+                                    </svg>
+                                  </div>
+                                  }
+                                  @if(x.action == 'assignment-removed'){
+                                  <div class="bg-red-100 text-red-500 rounded-md text-sm  w-fit p-1 ml-3">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                      stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                      <path d="M5 12h14" />
+                                    </svg>
+                                  </div>
+                                  }
+                                </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
+                                    <!--
                                     <div class="text-sm font-medium text-gray-900">{{x.date}}</div>
+                                    -->
+                                    <div class="text-sm font-medium text-gray-900">
+                                    {{x.user_name}}
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <!--
+                                    <div class="text-sm font-medium text-gray-900">{{x.date}}</div>
+                                    -->
+                                    <div class="text-sm font-medium text-gray-500">
+                                      @if(x.action == 'new-assignment'){
+                                        Added to project
+                                      }
+                                      @else if(x.action == 'assignment-removed'){
+                                        Removed from project
+                                      }
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <!--
+                                    <div class="text-sm font-medium text-gray-900">{{x.date}}</div>
+                                    -->
+                                    <div class="text-sm font-medium text-gray-500">
+                                      {{x.date}}
+                                    </div>
                                 </td>
                                 <!--
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="text-sm font-medium text-gray-900">{{x.action}}</div>
                                 </td>
                                 -->
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium"> <!-- cursor-pointer -->
-                                    <div class="text-sm font-medium text-gray-900"> <!--[routerLink]="n.url"-->
+                                <!--
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium"> 
+                                    <div class="text-sm font-medium text-gray-900"> 
                                         @for (n of x.segments; track n.text){
                                             @if (!n.param){ {{n.text}} }
                                             @else {
@@ -107,38 +198,42 @@
                                                 class="mx-1 font-semibold text-indigo-600 transition-colors decoration-indigo-300 underline-offset-2">
                                                 {{ n.param.text }}
                                             </a>
-                                            <!-- hover:text-indigo-800 hover:underline -->
+                                            
                                             }
                                         }
                                     </div>
                                 </td>
+                              -->
                             </tr>
                         }   
                         </tbody>
                         }
                     </table>
+                    <!--
                     <div class="text-center py-3">
                       <button (click)="gotoActivity()"
                         class="inline-flex items-center px-4 py-2 bg-gray-400 hover:bg-gray-500 text-white text-sm font-medium rounded-lg transition-all duration-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
                         See All
                       </button>
                     </div>
+                    -->
                 </div>
              }
           </div>
         </div>
-
-        <!--
-        <div class="h-96 flex items-center justify-center bg-gray-50 rounded-lg border-dashed border-2 border-gray-200">
-             
-            
-               <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200">
         
-        -->
-
         <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-          <h3 class="font-semibold text-gray-700 mb-4">Users</h3>
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <h3 class="font-semibold text-gray-700 mb-4">Users</h3>
+            <button type="button" (click)="gotoUsers()" class="inline-flex items-center gap-1 text-xs font-medium text-gray-500
+                                           hover:text-gray-800 transition-colors">
+              See All
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
           <div class="h-96 overflow-auto bg-gray-50 rounded-lg border-dashed border-2 border-gray-200">
             
             <div class="overflow-auto flex-1">
@@ -154,7 +249,10 @@
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                     Production Email
                                 </th>
-
+                                <th scope="col"
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Status
+                                </th>
                             </tr>
                         </thead>
                         @if(users){
@@ -167,12 +265,22 @@
                                 </td>
                                 -->
                                 <td class="px-6 py-4 whitespace-nowrap"> <!-- truncate max-w-[120px] cursor-pointer hover:underline (click)="gotoUserDetails(x)" -->
-                                    <div class="text-sm font-medium text-gray-900">{{ x.first_name }}&nbsp;{{ x.last_name }}</div>
+                                  <div class="text-sm bg-blue-200 text-blue-800 rounded-full inline w-fit p-2 mr-2">
+                                    {{x.first_name.charAt(0) + x.last_name.charAt(0)}}
+                                  </div>  
+                                  <div class="text-sm font-medium text-gray-900 inline">
+                                      {{ x.first_name }}&nbsp;{{ x.last_name }}
+                                    </div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap"><!-- truncate max-w-[180px] -->
                                     <div class="text-sm font-medium text-gray-900">{{ x.production_email }}</div>
                                 </td>
-                                
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span [class]="getStatusClass(x.assignment_status)"
+                                        class="px-2.5 py-0.5 rounded-full text-xs font-medium border">
+                                        {{ x.assignment_status }}
+                                    </span>
+                                </td>
                             </tr>
                             } @empty {
                             <tr>
@@ -184,12 +292,14 @@
                         </tbody>
                         }
                     </table>
+                    <!--
                     <div class="text-center py-3">
                       <button (click)="gotoUsers()"
                         class="inline-flex items-center px-4 py-2 bg-gray-400 hover:bg-gray-500 text-white text-sm font-medium rounded-lg transition-all duration-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
                         See All
                       </button>
                     </div>
+                    -->
             </div>
 
             
@@ -238,18 +348,7 @@
         </div>
       </div>
         -->
-      
-      <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-        <h3 class="font-semibold text-gray-700 mb-4">Daily Users</h3>
-        <div class="h-80 flex items-center justify-center bg-gray-50 rounded-lg border-dashed border-2 border-gray-200">
-          @if(historical_data){ 
-            
-          <app-user-historical-chart [data]="chart_data" [production_only]="true"></app-user-historical-chart> 
-          
-          }
-        </div>
-      </div>
-
+     
     </div>
 
   </main>

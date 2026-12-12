@@ -36,8 +36,11 @@ export class ProductionAdminDashboardComponent implements OnInit, OnDestroy {
   selected_view:string = 'Features';
 
   chart_data!:any[];
+  chart_data2!:any[];
   activity!:any[];
   users!:any[];
+
+  historical_data_current:any;
 
   constructor(
     public reportsService: ReportsService,
@@ -98,19 +101,39 @@ export class ProductionAdminDashboardComponent implements OnInit, OnDestroy {
       this.users = response.data.users;
       this.activity = response.data.activity;
       this.processActivityData();
+      
 
 
       this.number_active_users = response.data.users.filter((x:any) => { return x.assignment_status == 'active'; }).length;
       this.number_all_users = response.data.users.length;
 
       console.log('this.historical_data',this.historical_data);
+      console.log('this.users',this.users);
+
+      this.activity.forEach((x:any) => {
+        var params = JSON.parse(x.params);
+        x.user_name = params[0].text.split('(')[0];
+      })
+
+      this.historical_data_current = this.historical_data.find((x:any) => { return x.is_current_month;});
+      console.log('this.historical_data_current',this.historical_data_current);
 
       this.chart_data = this.historical_data.map((x:any) => {
         return {
-          date: `${x.month} ${x.year}`,
+          date: `${x.month.slice(0,3)} ${x.year}`,
           users: x.count
         }
       });
+
+      this.chart_data2 = this.historical_data.map((x:any) => {
+        return {
+          date: `${x.month.slice(0,3)} ${x.year}`,
+          added: x.added.length,
+          removed: x.removed.length
+        }
+      });
+
+      this.last_updated = this.commonService.getWhen(response.data.last_updated_timestamp);
 
 
       //console.log('historical data', this.historical_data);
@@ -197,5 +220,23 @@ export class ProductionAdminDashboardComponent implements OnInit, OnDestroy {
   gotoActivity(){
     this.router.navigate(['p/activity']);
   }
+
+  getStatusClass(status: string): string {
+    switch (status ? status.toLowerCase():'') {
+      case 'active':
+        return 'bg-green-100 text-green-800 border-green-200';
+      case 'inactive':
+        return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+      case 'writers room':
+        return 'bg-blue-100 text-blue-800 border-blue-200';
+      case 'removed':
+       return 'bg-gray-100 text-gray-800 border-gray-100';
+      case 'unknown':
+        return 'bg-grey-100 text-grey-800 border-grey-200';
+      default:
+        return 'bg-gray-100 text-gray-800 border-gray-200';
+    }
+  }
+
 
 }

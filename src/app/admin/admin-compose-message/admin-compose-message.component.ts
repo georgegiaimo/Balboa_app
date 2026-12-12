@@ -89,6 +89,7 @@ export class AdminComposeMessageComponent implements OnInit, OnDestroy {
 
   onSubmit(){
     //console.log('this.messageForm', this.messageForm);
+    this.show_sending_message = true;
      if (this.messageForm.valid) {
 
       //console.log('1111');
@@ -109,6 +110,7 @@ export class AdminComposeMessageComponent implements OnInit, OnDestroy {
 
       this.messagingService.SendMessage(message_object).subscribe((response:any) => {
         //console.log('response', response);
+        this.show_sending_message = false;
         this.show_message_sent_succesfully = true;
       });
 
@@ -135,11 +137,11 @@ export class AdminComposeMessageComponent implements OnInit, OnDestroy {
   }
 
   gotoMessages(){
-    this.router.navigate(['e/messages']);
+    this.router.navigate(['a/messages']);
   }
 
   editGroup(group_id:number){
-    this.router.navigate(['e/edit-group/' + group_id]);
+    this.router.navigate(['a/edit-group/' + group_id]);
   }
 
   loadGroups(){
@@ -201,11 +203,22 @@ export class AdminComposeMessageComponent implements OnInit, OnDestroy {
         x.type = 'user';
       });
 
+
+      //test
+      var record = users_raw.find((x:any) => { return x.user_id == 2718});
+      console.log('record --- ', record);
+
+      //test
+      var record3 = this.productions.find((x:any) => { return x.name == '/'});
+      console.log('record3 --- ', record3);
+
+
       this.productions.forEach((x:any) => {
         var usersx = users_raw.filter((n:any) => { 
           if (!n.productions) return false;
           else return n.productions.find((m:any) => { 
-            return m.production_id == x.production_id && (m.status ? m.status.toLowerCase() == 'active':false) });
+            //return m.production_id == x.production_id && (m.status ? m.status.toLowerCase() == 'active':false) });
+            return m.production_id == x.production_id });
         });
 
         this.users = this.users.concat(usersx);
@@ -234,6 +247,10 @@ export class AdminComposeMessageComponent implements OnInit, OnDestroy {
 
       });
 
+      //test
+      var record2 = this.users.find((x:any) => { return x.user_id == 2718});
+      console.log('record2 --- ', record2);
+
       //console.log('this.productions', this.productions);
 
       //console.log('this.users', this.users);
@@ -257,6 +274,10 @@ export class AdminComposeMessageComponent implements OnInit, OnDestroy {
       var idx = this.recipients_users.map((x:any) => { return x.production_email; }).indexOf(item.production_email);
       if (idx == -1) this.recipients_users.push(item);
     }
+
+    this.messageForm.patchValue({
+      recipients: ''
+    });
   }
 
   removeSelection(item:any){

@@ -93,6 +93,8 @@ export class ProductionAdminComposeMessageComponent implements OnInit, OnDestroy
         return;
       }
 
+      this.show_sending_message = true;
+
       //send message
       var message_object = this.messageForm.value;
       message_object.recipients_ids = JSON.stringify(this.recipients_users.map((x:any) => { return x.user_id}));
@@ -104,6 +106,7 @@ export class ProductionAdminComposeMessageComponent implements OnInit, OnDestroy
 
       this.messagingService.SendMessage(message_object).subscribe((response:any) => {
         console.log('response', response);
+        this.show_sending_message = false;
         this.show_message_sent_succesfully = true;
       });
 
@@ -192,6 +195,10 @@ export class ProductionAdminComposeMessageComponent implements OnInit, OnDestroy
       var idx = this.recipients_users.map((x:any) => { return x.production_email; }).indexOf(item.production_email);
       if (idx == -1) this.recipients_users.push(item);
     }
+
+    this.messageForm.patchValue({
+      recipients: ''
+    });
   }
 
   removeSelection(item:any){

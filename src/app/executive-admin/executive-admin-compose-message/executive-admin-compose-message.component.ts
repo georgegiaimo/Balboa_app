@@ -98,6 +98,8 @@ export class ExecutiveAdminComposeMessageComponent implements OnInit, OnDestroy 
         return;
       }
 
+      this.show_sending_message = true;
+
       //send message
       var message_object = this.messageForm.value;
       message_object.recipients_ids = JSON.stringify(this.recipients_users.map((x:any) => { return x.user_id}));
@@ -109,6 +111,7 @@ export class ExecutiveAdminComposeMessageComponent implements OnInit, OnDestroy 
 
       this.messagingService.SendMessage(message_object).subscribe((response:any) => {
         //console.log('response', response);
+        this.show_sending_message = false;
         this.show_message_sent_succesfully = true;
       });
 
@@ -194,7 +197,7 @@ export class ExecutiveAdminComposeMessageComponent implements OnInit, OnDestroy 
 
   loadUsers(){
     this.apisService.GetUsersForExecutiveAdmin(this.user.admin_id).subscribe((response:any) => {
-      //console.log('users data', response);
+      console.log('users data', response);
       var users_raw = response.data.filter((x:any) => { return x.status.toLowerCase() == 'active'; });
       users_raw.forEach((x:any) => {
         x.name = x.first_name + ' ' + x.last_name;
@@ -203,7 +206,8 @@ export class ExecutiveAdminComposeMessageComponent implements OnInit, OnDestroy 
 
       this.productions.forEach((x:any) => {
         var usersx = users_raw.filter((n:any) => { 
-          return n.productions.find((m:any) => { return m.production_id == x.production_id && m.status.toLowerCase() == 'active' });
+          //return n.productions.find((m:any) => { return m.production_id == x.production_id && m.status.toLowerCase() == 'active' });
+          return n.productions.find((m:any) => { return m.production_id == x.production_id });
         });
 
         this.users = this.users.concat(usersx);
@@ -252,6 +256,10 @@ export class ExecutiveAdminComposeMessageComponent implements OnInit, OnDestroy 
       var idx = this.recipients_users.map((x:any) => { return x.production_email; }).indexOf(item.production_email);
       if (idx == -1) this.recipients_users.push(item);
     }
+
+    this.messageForm.patchValue({
+      recipients: ''
+    });
   }
 
   removeSelection(item:any){
