@@ -27,6 +27,7 @@ export class EditAdminComponent implements OnInit{
 
   show_admin_deleted_succesfully:boolean = false;
   show_admin_deleted_error:boolean = false;
+  show_invite_resent:boolean = false;
 
   production_assignments!:any[];
 
@@ -216,6 +217,12 @@ export class EditAdminComponent implements OnInit{
       console.log('response', response);
       if (response.message == 'success') this.show_admin_deleted_succesfully = true;
       else this.show_admin_deleted_error = true;
+    });
+  }
+
+  resendEmailInvitation(){
+    this.apisService.ResendAdminEmailInvitation(this.admin_id).subscribe((response:any) => {
+      this.show_invite_resent = true;
     });
   }
 

@@ -464,6 +464,14 @@ export class ApisService {
     ) 
   }
 
+  ResendAdminEmailInvitation(admin_id:any): Observable<any> {
+    return this.http.post<any>(this.baseurl + '/resendAdminEmailInvitation', { admin_id: admin_id }, this.httpOptions)
+    .pipe(
+      retry(0),
+      catchError(this.errorHandl),
+    ) 
+  }
+
   // Error handling
   errorHandl(error:any) {
     let errorMessage = '';

@@ -205,20 +205,20 @@ export class AdminComposeMessageComponent implements OnInit, OnDestroy {
 
 
       //test
-      var record = users_raw.find((x:any) => { return x.user_id == 2718});
-      console.log('record --- ', record);
+      //var record = users_raw.find((x:any) => { return x.user_id == 2718});
+      //console.log('record --- ', record);
 
       //test
-      var record3 = this.productions.find((x:any) => { return x.name == '/'});
-      console.log('record3 --- ', record3);
+      //var record3 = this.productions.find((x:any) => { return x.name == '/'});
+      //console.log('record3 --- ', record3);
 
 
       this.productions.forEach((x:any) => {
         var usersx = users_raw.filter((n:any) => { 
           if (!n.productions) return false;
           else return n.productions.find((m:any) => { 
-            //return m.production_id == x.production_id && (m.status ? m.status.toLowerCase() == 'active':false) });
-            return m.production_id == x.production_id });
+            return m.production_id == x.production_id && (m.status ? m.status.toLowerCase() == 'active':false) });
+            //return m.production_id == x.production_id });
         });
 
         this.users = this.users.concat(usersx);
@@ -248,8 +248,8 @@ export class AdminComposeMessageComponent implements OnInit, OnDestroy {
       });
 
       //test
-      var record2 = this.users.find((x:any) => { return x.user_id == 2718});
-      console.log('record2 --- ', record2);
+      //var record2 = this.users.find((x:any) => { return x.user_id == 2718});
+      //console.log('record2 --- ', record2);
 
       //console.log('this.productions', this.productions);
 

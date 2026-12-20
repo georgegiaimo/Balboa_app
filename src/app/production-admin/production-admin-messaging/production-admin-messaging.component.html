@@ -97,8 +97,29 @@
                                 <td class="px-6 py-4 whitespace-nowrap"><!-- truncate max-w-[180px] -->
                                     <div class="text-sm font-medium text-gray-900">{{ x.subject }}</div>
                                 </td>
-                                <td class="px-6 py-4 whitespace-nowrap"><!-- truncate max-w-[180px] -->
+                                <td class="px-6 py-4 whitespace-normal align-top"><!-- truncate max-w-[180px] -->
+                                    <!--
                                     <div class="text-sm font-medium text-gray-900">{{ x.number_recipients }}</div>
+                                    -->
+                                    @for (x of x.recipients.slice(0,x.max_recipients); track x){
+                                    <button type="button"
+                                        class="inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-200">
+                                        {{x.first_name}}&nbsp;{{x.last_name}}
+                                    </button>
+                                    }
+                                    @if(x.recipients.length > x.max_recipients){
+                                        <button type="button" (click)="x.max_recipients = x.recipients.length"
+                                        class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-gray-700 hover:underline">
+                                        {{x.recipients.length - max_recipients_default}}&nbsp;more
+                                    </button>
+                                    }
+                                    @else if(x.recipients.length > max_recipients_default){
+                                        <button type="button" (click)="x.max_recipients = max_recipients_default;"
+                                        class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-gray-700 hover:underline">
+                                        See less
+                                    </button>
+                                    }
+
                                 </td>
                                
                                 <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium cursor-pointer">

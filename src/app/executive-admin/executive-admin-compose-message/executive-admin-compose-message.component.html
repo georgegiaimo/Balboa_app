@@ -61,7 +61,7 @@
                             class="absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-lg shadow-lg max-h-48 overflow-y-auto">
                             <div *ngFor="let option of filteredRecipients$ | async" (mousedown)="selectReceipient(option)"
                                 class="px-4 py-2 hover:bg-blue-50 cursor-pointer text-slate-700 transition">
-                                {{ option.name }}
+                                {{ option.name }}&nbsp;<span class="text-sm text-gray-400">{{ option.production_email ? `<${option.production_email}>`:'' }}</span>
                             </div>
                         </div>
 

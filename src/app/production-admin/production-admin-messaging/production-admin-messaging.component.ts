@@ -16,7 +16,8 @@ export class ProductionAdminMessagingComponent implements OnInit{
   messages:any[] = [];
 
    get_user_subscription!:Subscription;
-    user:any;
+  user:any;
+  max_recipients_default:number = 5;
 
   constructor(
     private router:Router,
@@ -39,6 +40,9 @@ export class ProductionAdminMessagingComponent implements OnInit{
   loadComposedMessages(){
     this.apisService.LoadComposedMessages(this.user.admin_id).subscribe((response:any) => {
       this.messages = response.data;
+      this.messages.forEach((x:any) => {
+        x.max_recipients = this.max_recipients_default;
+      });
     })
   }
 
